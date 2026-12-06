@@ -1,0 +1,6 @@
+{
+  "name": "CanalBench",
+  "description": "Open-channel hydraulic canal design, Manning's uniform flow solver, critical depth analyzer, and reach earthwork calculator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
