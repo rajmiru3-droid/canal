@@ -79,6 +79,12 @@ export const DesignVerdictPanel: React.FC<DesignVerdictPanelProps> = ({
     inputs.mode === 'optimal' && inputs.shape === 'triangular' ? 1.0 : inputs.sideSlope;
   const slopeOneIn =
     inputs.bedSlope > 0 ? Math.round(1 / inputs.bedSlope) : 0;
+  const qDesCumec =
+    inputs.unitSystem === 'si'
+      ? results.solvedDischarge
+      : results.solvedDischarge * 0.0283168466;
+  const capacityMeetsDemand =
+    results.solvedDischarge >= results.requiredDischarge * 0.995;
 
   return (
     <section id="verdict" className="space-y-4">
@@ -332,6 +338,94 @@ export const DesignVerdictPanel: React.FC<DesignVerdictPanelProps> = ({
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Spreadsheet-Style Hydraulic Output Summary Table */}
+        <div className="border-t border-sky-200 dark:border-sky-950 bg-white dark:bg-[#0A111A]">
+          <div className="px-4 py-2 bg-[#EAF3FF] dark:bg-[#0E1B2B] border-b border-sky-200 dark:border-sky-900 flex items-center justify-between text-xs font-semibold text-sky-950 dark:text-sky-200">
+            <span>Hydraulic Design Output Summary (Manning’s Equation)</span>
+            <span
+              className={`font-mono font-bold ${
+                capacityMeetsDemand
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-rose-700 dark:text-rose-400'
+              }`}
+            >
+              {capacityMeetsDemand
+                ? 'PASS – capacity meets demand'
+                : 'FAIL – capacity below demand'}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-sky-100 dark:divide-sky-950 text-xs">
+            <table className="w-full border-collapse">
+              <tbody className="divide-y divide-sky-100 dark:divide-sky-950">
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300">Total internal height, H</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-white">{results.totalDepth.toFixed(3)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">{consts.lengthUnit}</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300">Flow area, A</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-white">{results.area.toFixed(4)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">{consts.areaUnit}</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300">Wetted perimeter, P</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-white">{results.wettedPerimeter.toFixed(3)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">{consts.lengthUnit}</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300">Hydraulic radius, R</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-white">{results.hydraulicRadius.toFixed(6)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">{consts.lengthUnit}</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300 font-medium">Design discharge, Qd</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-bold tabular-nums text-sky-900 dark:text-sky-300">{qDesCumec.toFixed(6)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">m³/s</td>
+                </tr>
+              </tbody>
+            </table>
+            <table className="w-full border-collapse">
+              <tbody className="divide-y divide-sky-100 dark:divide-sky-950">
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300">Mean velocity, V</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-white">{results.velocity.toFixed(6)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">{consts.velUnit}</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300">Longitudinal bed fall (S₀·L)</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-white">{results.earthwork.bedFall.toFixed(3)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">{consts.lengthUnit}</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300">Required discharge</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-white">{qReqCusec.toFixed(6)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">cusecs</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300 font-medium">Required discharge, Qr</td>
+                  <td className="py-1.5 px-4 text-right font-mono font-bold tabular-nums text-sky-900 dark:text-sky-300">{qReqCumec.toFixed(6)}</td>
+                  <td className="py-1.5 px-3 text-left font-mono text-slate-500 dark:text-slate-400 w-20">m³/s</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-4 text-slate-700 dark:text-slate-300 font-medium">Capacity Check</td>
+                  <td
+                    colSpan={2}
+                    className={`py-1.5 px-4 text-right font-mono font-bold ${
+                      capacityMeetsDemand
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-rose-700 dark:text-rose-400'
+                    }`}
+                  >
+                    {capacityMeetsDemand
+                      ? 'PASS – capacity meets demand'
+                      : 'FAIL – capacity below demand'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
